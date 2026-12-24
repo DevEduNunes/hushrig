@@ -87,7 +87,8 @@ public:
         using namespace hush::colours;
 
         const auto area = button.getLocalBounds().toFloat();
-        const auto sw = juce::Rectangle<float> (area.getX(), area.getCentreY() - 9.0f, 34.0f, 18.0f);
+        // 34 px, ou a largura do botão quando menor (pedais: 24 px), para não ser recortado.
+        const auto sw = juce::Rectangle<float> (area.getX(), area.getCentreY() - 9.0f, juce::jmin (34.0f, area.getWidth()), 18.0f);
         const bool on = button.getToggleState();
 
         g.setColour (on ? accent : track);
