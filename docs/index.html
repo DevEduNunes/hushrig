@@ -2,8 +2,68 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>
+/* PT | EN: colar inteiro, inline, num <script> no <head> de cada página (a CSP não aceita arquivo externo).
+   Preferência: ?lang=pt|en > localStorage "lang" (a mesma chave do portfólio) > idioma do navegador.
+
+   HTML:  texto em português no documento; inglês em data-en (innerHTML; use só em elementos sem filhos interativos),
+          data-en-placeholder, data-en-title, data-en-aria-label, data-en-alt, data-en-label.
+          <title data-en="...">.
+   Botão: <div class="lang-switch" role="group" aria-label="Idioma / Language">
+            <button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button></div>
+   JS:    T("texto", "text") para textos gerados por script; quem já desenhou algo ouve
+          document.addEventListener("langchange", redesenhar). Não recarregar a página (perderia arquivos e campos). */
+(function () {
+  "use strict";
+  var KEY = "lang", root = document.documentElement, lang = null;
+  var ATTRS = ["placeholder", "title", "aria-label", "alt", "label"];
+  try {
+    var q = /[?&]lang=(pt|en)\b/.exec(location.search);
+    lang = q ? q[1] : localStorage.getItem(KEY);
+    if (q) localStorage.setItem(KEY, lang);
+  } catch (e) {}
+  if (lang !== "pt" && lang !== "en") lang = /^pt/i.test(navigator.language || "pt") ? "pt" : "en";
+  root.lang = lang === "en" ? "en" : "pt-BR";
+
+  window.T = function (pt, en) { return lang === "en" ? en : pt; };
+
+  function swap(el, attr) {
+    var en = el.getAttribute(attr ? "data-en-" + attr : "data-en");
+    var store = attr ? "data-pt-" + attr : "data-pt";
+    if (!el.hasAttribute(store)) el.setAttribute(store, attr ? el.getAttribute(attr) || "" : el.innerHTML);
+    var value = lang === "en" ? en : el.getAttribute(store);
+    if (attr) el.setAttribute(attr, value); else if (el.innerHTML !== value) el.innerHTML = value;
+  }
+  window.applyLang = function (scope) {
+    scope = scope || document;
+    scope.querySelectorAll("[data-en]").forEach(function (el) { swap(el); });
+    ATTRS.forEach(function (a) {
+      scope.querySelectorAll("[data-en-" + a + "]").forEach(function (el) { swap(el, a); });
+    });
+    scope.querySelectorAll("button[data-lang]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
+    });
+  };
+  function set(next) {
+    if (next === lang) return;
+    lang = next;
+    root.lang = lang === "en" ? "en" : "pt-BR";
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    window.applyLang();
+    document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-lang]");
+    if (b) set(b.getAttribute("data-lang"));
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === KEY && (e.newValue === "pt" || e.newValue === "en")) set(e.newValue);
+  });
+  document.addEventListener("DOMContentLoaded", function () { window.applyLang(); });
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HushRig: rig de guitarra open source para Windows (noise gate, pedais, amp NAM)</title>
+<title data-en="HushRig: open-source guitar rig for Windows (noise gate, pedals, NAM amp)">HushRig: rig de guitarra open source para Windows (noise gate, pedais, amp NAM)</title>
 <meta name="description" content="Rig de guitarra open source para Windows, standalone e VST3. Noise gate com zero de latência, pedais, amp sim NAM e gravação em WAV.">
 <link rel="canonical" href="https://eduardonunes.dev/hushrig/">
 <meta name="theme-color" content="#050308">
@@ -25,6 +85,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.className="js"</script>
 <style>
+.top{flex-wrap:wrap}
+.top .side{display:flex;align-items:center;gap:8px;margin-left:auto}
+.top nav a{white-space:nowrap}
+.lang-switch{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.lang-switch button{font:600 12px var(--font);letter-spacing:.08em;border:0;background:none;color:var(--ink-2);min-height:34px;padding:0 11px;cursor:pointer}
+.lang-switch button[aria-pressed="true"]{background:#8a5bd8;color:#fff}
+@media(max-width:420px){.top nav a{padding:10px 6px}.top .logo{font-size:15px}}
 :root{--bg:#050308;--card:#0e0a17;--ink:#f1ecfa;--ink-2:#b4aacb;--ink-3:#918aa8;--accent:#b476ff;--line:rgba(255,255,255,.1);
   --font:"Manrope",system-ui,sans-serif;--mono:ui-monospace,"Cascadia Code",Consolas,monospace}
 *{box-sizing:border-box;margin:0}
@@ -132,115 +199,118 @@ footer a:hover{color:var(--ink)}
 </style>
 </head>
 <body>
-<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<a class="skip" href="#conteudo" data-en="Skip to content">Pular para o conteúdo</a>
 
 <header class="top wrap">
   <a class="logo" href="./"><img src="images/favicon.png" alt="" width="28" height="28">HushRig</a>
-  <nav aria-label="Principal">
-    <a href="#como-usar">Como usar</a>
+  <div class="side">
+  <nav aria-label="Principal" data-en-aria-label="Main">
+    <a href="#como-usar" data-en="How to use">Como usar</a>
     <a href="https://github.com/DevEduNunes/hushrig">GitHub</a>
   </nav>
+  <div class="lang-switch" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button></div>
+  </div>
 </header>
 
 <main id="conteudo">
 
 <div class="hero wrap">
-  <h1>O silêncio <em>do seu rig.</em></h1>
-  <p class="lead">App e plugin VST3 grátis para tocar guitarra no Windows, com noise gate, pedais, amp NAM e gravação.</p>
+  <h1 data-en="The silence <em>of your rig.</em>">O silêncio <em>do seu rig.</em></h1>
+  <p class="lead" data-en="Free app and VST3 plugin to play guitar on Windows, with noise gate, pedals, NAM amp and recording.">App e plugin VST3 grátis para tocar guitarra no Windows, com noise gate, pedais, amp NAM e gravação.</p>
   <div class="actions">
-    <a class="btn" data-download href="https://github.com/DevEduNunes/hushrig/releases/download/v0.2.4/HushRig-Setup-0.2.4.exe">Baixar para Windows</a>
+    <a class="btn" data-download href="https://github.com/DevEduNunes/hushrig/releases/download/v0.2.4/HushRig-Setup-0.2.4.exe" data-en="Download for Windows">Baixar para Windows</a>
     <p class="meta" id="versao">v0.2.4 · 64 bits · 18 MB · open source</p>
   </div>
   <svg class="wave reveal" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 31.1 L3 41.5 L6 35.6 L9 43.5 L12 44.3 L15 25.2 L18 23.4 L21 51.5 L24 31.8 L27 31.0 L30 56.9 L33 39.0 L36 51.4 L39 39.2 L42 44.7 L45 28.1 L48 44.6 L51 52.5 L54 40.8 L57 48.2 L60 45.8 L63 25.2 L66 48.8 L69 43.1 L72 33.2 L75 24.1 L78 52.4 L81 39.1 L84 47.4 L87 52.9 L90 47.3 L93 54.3 L96 36.4 L99 50.2 L102 38.1 L105 54.8 L108 52.9 L111 26.3 L114 27.6 L117 30.4 L120 55.8 L123 37.8 L126 44.3 L129 33.2 L132 40.2 L135 36.1 L138 34.9 L141 42.9 L144 42.9 L147 53.7 L150 46.2 L153 54.6 L156 52.1 L159 56.7 L162 45.8 L165 28.5 L168 52.3 L171 55.8 L174 53.8 L177 42.3 L180 47.3 L183 30.2 L186 51.3 L189 42.5 L192 32.7 L195 25.2 L198 52.0 L201 56.7 L204 26.0 L207 50.2 L210 37.0 L213 28.1 L216 33.0 L219 49.1 L222 52.7 L225 24.5 L228 43.9 L231 24.5 L234 47.4 L237 34.3 L240 53.0 L243 56.3 L246 40.2 L249 56.9 L252 33.5 L255 25.6 L258 43.4 L261 24.1 L264 29.7 L267 36.9 L270 43.8 L273 28.3 L276 24.4 L279 52.5 L282 33.8 L285 54.6 L288 52.1 L291 36.4 L294 38.9 L297 40.5 L300 43.7 L303 42.3 L306 41.4 L309 42.6 L312 49.0 L315 40.1 L318 38.8 L321 43.7 L324 36.0 L327 37.2 L330 46.1 L333 40.2 L336 40.5 L339 35.6 L342 39.4 L345 40.5 L348 37.6 L351 40.4 L354 40.3 L357 39.4 L360 40.0 L363 42.4 L366 48.8 L369 57.9 L372 67.6 L375 73.3 L378 71.0 L381 65.9 L384 58.3 L387 49.2 L390 39.5 L393 30.1 L396 22.0 L399 15.9 L402 12.4 L405 11.6 L408 13.6 L411 18.2 L414 24.7 L417 32.5 L420 40.9 L423 48.8 L426 55.7 L429 60.8 L432 63.7 L435 64.2 L438 62.4 L441 58.4 L444 52.7 L447 46.0 L450 38.9 L453 32.1 L456 26.3 L459 22.1 L462 19.7 L465 19.3 L468 21.0 L471 24.5 L474 29.4 L477 35.2 L480 41.2 L483 47.0 L486 51.9 L489 55.5 L492 57.4 L495 57.6 L498 56.1 L501 53.1 L504 48.8 L507 43.9 L510 38.7 L513 33.8 L516 29.6 L519 26.6 L522 25.0 L525 25.0 L528 26.3 L531 29.0 L534 32.7 L537 36.9 L540 41.4 L543 45.5 L546 49.0 L549 51.5 L552 52.8 L555 52.8 L558 51.6 L561 49.3 L564 46.1 L567 42.4 L570 38.6 L573 35.1 L576 32.2 L579 30.1 L582 29.0 L585 29.1 L588 30.2 L591 32.2 L594 35.0 L597 38.1 L600 41.3 L603 44.3 L606 46.8 L609 48.6 L612 49.4 L615 49.3 L618 48.3 L621 46.5 L624 44.2 L627 41.5 L630 38.7 L633 36.2 L636 34.1 L639 32.6 L642 31.9 L645 32.1 L648 33.0 L651 34.5 L654 36.5 L657 38.9 L660 41.2 L663 43.4 L666 45.1 L669 46.3 L672 46.9 L675 46.8 L678 46.0 L681 44.6 L684 42.9 L687 40.9 L690 38.9 L693 37.0 L696 35.5 L699 34.5 L702 34.1 L705 34.2 L708 34.9 L711 36.1 L714 37.6 L717 39.3 L720 41.1 L723 42.6 L726 43.9 L729 44.7 L732 45.0 L735 44.9 L738 44.3 L741 43.3 L744 41.9 L747 40.5 L750 39.0 L753 37.7 L756 36.7 L759 36.0 L762 35.7 L765 35.8 L768 36.4 L771 37.3 L774 38.4 L777 39.6 L780 40.9 L783 42.0 L786 42.9 L789 43.5 L792 43.7 L795 43.5 L798 43.1 L801 42.3 L804 41.3 L807 40.2 L810 39.2 L813 38.2 L816 37.5 L819 37.0 L822 40.0 L825 40.0 L828 40.0 L831 40.0 L834 40.0 L837 40.0 L840 40.0 L843 40.0 L846 40.0 L849 40.0 L852 40.0 L855 40.0 L858 40.0 L861 40.0 L864 40.0 L867 40.0 L870 40.0 L873 40.0 L876 40.0 L879 40.0 L882 40.0 L885 40.0 L888 40.0 L891 40.0 L894 40.0 L897 40.0 L900 40.0 L903 40.0 L906 40.0 L909 40.0 L912 40.0 L915 40.0 L918 40.0 L921 40.0 L924 40.0 L927 40.0 L930 40.0 L933 40.0 L936 40.0 L939 40.0 L942 40.0 L945 40.0 L948 40.0 L951 40.0 L954 40.0 L957 40.0 L960 40.0 L963 40.0 L966 40.0 L969 40.0 L972 40.0 L975 40.0 L978 40.0 L981 40.0 L984 40.0 L987 40.0 L990 40.0 L993 40.0 L996 40.0 L999 40.0 L1002 40.0 L1005 40.0 L1008 40.0 L1011 40.0 L1014 40.0 L1017 40.0 L1020 40.0 L1023 40.0 L1026 40.0 L1029 40.0 L1032 40.0 L1035 40.0 L1038 40.0 L1041 40.0 L1044 40.0 L1047 40.0 L1050 40.0 L1053 40.0 L1056 40.0 L1059 40.0 L1062 40.0 L1065 40.0 L1068 40.0 L1071 40.0 L1074 40.0 L1077 40.0 L1080 40.0 L1083 40.0 L1086 40.0 L1089 40.0 L1092 40.0 L1095 40.0 L1098 40.0 L1101 40.0 L1104 40.0 L1107 40.0 L1110 40.0 L1113 40.0 L1116 40.0 L1119 40.0 L1122 40.0 L1125 40.0 L1128 40.0 L1131 40.0 L1134 40.0 L1137 40.0 L1140 40.0 L1143 40.0 L1146 40.0 L1149 40.0 L1152 40.0 L1155 40.0 L1158 40.0 L1161 40.0 L1164 40.0 L1167 40.0 L1170 40.0 L1173 40.0 L1176 40.0 L1179 40.0 L1182 40.0 L1185 40.0 L1188 40.0 L1191 40.0 L1194 40.0 L1197 40.0 L1200 40.0"/></svg>
-  <div class="shot"><img src="images/app-v024.png" width="1420" height="645" alt="HushRig v0.2.4: latência adicionada de 0 ms, níveis com o gate aberto, knobs do noise gate, pedais, amp NAM e gravação"></div>
-  <p class="cap">Captura real da v0.2.4 (plugin VST3), com sinal sintetizado.</p>
+  <div class="shot"><img src="images/app-v024.png" width="1420" height="645" alt="HushRig v0.2.4: latência adicionada de 0 ms, níveis com o gate aberto, knobs do noise gate, pedais, amp NAM e gravação" data-en-alt="HushRig v0.2.4: 0 ms of added latency, levels with the gate open, noise gate knobs, pedals, NAM amp and recording"></div>
+  <p class="cap" data-en="Real capture of v0.2.4 (VST3 plugin), with a synthesized signal. The app interface is in Portuguese.">Captura real da v0.2.4 (plugin VST3), com sinal sintetizado.</p>
 </div>
 
 <section class="wrap" id="como-usar">
-  <h2>Do instalador ao primeiro acorde.</h2>
-  <div class="tabs" role="tablist" aria-label="Passos">
-    <button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true"><span>1</span>Instalar</button>
-    <button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><span>2</span>Configurar</button>
-    <button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1"><span>3</span>Tocar</button>
+  <h2 data-en="From installer to first chord.">Do instalador ao primeiro acorde.</h2>
+  <div class="tabs" role="tablist" aria-label="Passos" data-en-aria-label="Steps">
+    <button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true" data-en="<span>1</span>Install"><span>1</span>Instalar</button>
+    <button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" data-en="<span>2</span>Set up"><span>2</span>Configurar</button>
+    <button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1" data-en="<span>3</span>Play"><span>3</span>Tocar</button>
   </div>
 
   <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1">
     <div class="player" data-v="instalar">
-      <video controls muted loop playsinline preload="none" width="1280" height="720" poster="videos/instalar.jpg" aria-label="Ilustração: como instalar o HushRig"><source src="videos/instalar-m.mp4" media="(max-width:700px)" type="video/mp4"><source src="videos/instalar.mp4" type="video/mp4"><a href="videos/instalar.mp4">Baixar o vídeo</a></video>
+      <video controls muted loop playsinline preload="none" width="1280" height="720" poster="videos/instalar.jpg" aria-label="Ilustração: como instalar o HushRig" data-en-aria-label="Illustration: how to install HushRig"><source src="videos/instalar-m.mp4" media="(max-width:700px)" type="video/mp4"><source src="videos/instalar.mp4" type="video/mp4"><a href="videos/instalar.mp4" data-en="Download the video">Baixar o vídeo</a></video>
       <div class="bar"><button type="button" class="ctl play" aria-pressed="false" aria-label="Tocar"><svg viewBox="0 0 24 24" aria-hidden="true" class="a"><path d="M8 5v14l11-7z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="b"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button><p class="now"></p><span class="gap"></span></div>
       <div class="track" aria-hidden="true"><i></i></div>
-      <p class="cap">Ilustração animada, não é gravação da tela. O instalador ainda não é assinado, por isso o aviso.</p>
+      <p class="cap" data-en="Animated illustration, not a screen recording. The installer is not signed yet, hence the warning.">Ilustração animada, não é gravação da tela. O instalador ainda não é assinado, por isso o aviso.</p>
     </div>
-    <h3>1. Instalar</h3>
+    <h3 data-en="1. Install">1. Instalar</h3>
     <ol>
-      <li>Baixe o instalador e abra.</li>
-      <li>No aviso do Windows: <b>Mais informações → Executar assim mesmo</b>.</li>
-      <li>Mantenha a instalação completa (app, VST3 e FlexASIO).</li>
-      <li>Conclua e abra o HushRig.</li>
+      <li data-en="Download the installer and open it.">Baixe o instalador e abra.</li>
+      <li data-en="On the Windows warning: <b>More info → Run anyway</b>.">No aviso do Windows: <b>Mais informações → Executar assim mesmo</b>.</li>
+      <li data-en="Keep the full installation (app, VST3 and FlexASIO).">Mantenha a instalação completa (app, VST3 e FlexASIO).</li>
+      <li data-en="Finish and open HushRig.">Conclua e abra o HushRig.</li>
     </ol>
   </div>
 
   <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
     <div class="player" data-v="configurar">
-      <video controls muted loop playsinline preload="none" width="1280" height="720" poster="videos/configurar.jpg" aria-label="Ilustração: como configurar o áudio"><source src="videos/configurar-m.mp4" media="(max-width:700px)" type="video/mp4"><source src="videos/configurar.mp4" type="video/mp4"><a href="videos/configurar.mp4">Baixar o vídeo</a></video>
+      <video controls muted loop playsinline preload="none" width="1280" height="720" poster="videos/configurar.jpg" aria-label="Ilustração: como configurar o áudio" data-en-aria-label="Illustration: how to set up the audio"><source src="videos/configurar-m.mp4" media="(max-width:700px)" type="video/mp4"><source src="videos/configurar.mp4" type="video/mp4"><a href="videos/configurar.mp4" data-en="Download the video">Baixar o vídeo</a></video>
       <div class="bar"><button type="button" class="ctl play" aria-pressed="false" aria-label="Tocar"><svg viewBox="0 0 24 24" aria-hidden="true" class="a"><path d="M8 5v14l11-7z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="b"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button><p class="now"></p><span class="gap"></span></div>
       <div class="track" aria-hidden="true"><i></i></div>
-      <p class="cap">Ilustração animada, não é gravação da tela; só o final mostra o app real (v0.2.4). O FlexASIO usa a entrada e a saída padrão do Windows.</p>
+      <p class="cap" data-en="Animated illustration, not a screen recording; only the end shows the real app (v0.2.4). FlexASIO uses the Windows default input and output.">Ilustração animada, não é gravação da tela; só o final mostra o app real (v0.2.4). O FlexASIO usa a entrada e a saída padrão do Windows.</p>
     </div>
-    <h3>2. Configurar</h3>
+    <h3 data-en="2. Set up">2. Configurar</h3>
     <ol>
-      <li>Ligue a interface e a guitarra, com <b>fones</b>.</li>
-      <li>Abra <b>Options → Audio/MIDI Settings</b>.</li>
-      <li>Escolha <b>ASIO</b> e <b>FlexASIO</b>, com buffer de 256.</li>
-      <li>Desmarque <b>Mute audio input</b>.</li>
+      <li data-en="Connect the interface and the guitar, with <b>headphones</b>.">Ligue a interface e a guitarra, com <b>fones</b>.</li>
+      <li data-en="Open <b>Options → Audio/MIDI Settings</b>.">Abra <b>Options → Audio/MIDI Settings</b>.</li>
+      <li data-en="Choose <b>ASIO</b> and <b>FlexASIO</b>, with a 256 buffer.">Escolha <b>ASIO</b> e <b>FlexASIO</b>, com buffer de 256.</li>
+      <li data-en="Uncheck <b>Mute audio input</b>.">Desmarque <b>Mute audio input</b>.</li>
     </ol>
   </div>
 
   <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
     <div class="player" data-v="usar">
-      <video controls muted loop playsinline preload="none" width="1280" height="720" poster="videos/usar.jpg" aria-label="HushRig real em uso: noise gate, pedais, amp e gravação"><source src="videos/usar-m.mp4" media="(max-width:700px)" type="video/mp4"><source src="videos/usar.mp4" type="video/mp4"><a href="videos/usar.mp4">Baixar o vídeo</a></video>
+      <video controls muted loop playsinline preload="none" width="1280" height="720" poster="videos/usar.jpg" aria-label="HushRig real em uso: noise gate, pedais, amp e gravação" data-en-aria-label="The real HushRig in use: noise gate, pedals, amp and recording"><source src="videos/usar-m.mp4" media="(max-width:700px)" type="video/mp4"><source src="videos/usar.mp4" type="video/mp4"><a href="videos/usar.mp4" data-en="Download the video">Baixar o vídeo</a></video>
       <div class="bar"><button type="button" class="ctl play" aria-pressed="false" aria-label="Tocar"><svg viewBox="0 0 24 24" aria-hidden="true" class="a"><path d="M8 5v14l11-7z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="b"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button><p class="now"></p><button type="button" class="ctl sound" aria-pressed="false" aria-label="Ativar o som"><svg viewBox="0 0 24 24" aria-hidden="true" class="a"><path d="M4 9v6h4l5 4V5L8 9zm12.4 0-1.4 1.4 1.6 1.6-1.6 1.6 1.4 1.4 1.6-1.6 1.6 1.6 1.4-1.4-1.6-1.6 1.6-1.6L19.600 9 18 10.600z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="b"><path d="M4 9v6h4l5 4V5L8 9zm12 -1.500v9a5 5 0 0 0 0-9z"/></svg></button></div>
       <div class="track" aria-hidden="true"><i></i></div>
-      <p class="cap">Interface e áudio reais do plugin v0.2.4, com guitarra sintetizada.</p>
+      <p class="cap" data-en="Real interface and audio of the v0.2.4 plugin, with a synthesized guitar.">Interface e áudio reais do plugin v0.2.4, com guitarra sintetizada.</p>
     </div>
-    <h3>3. Tocar</h3>
+    <h3 data-en="3. Play">3. Tocar</h3>
     <ol>
-      <li>Suba o <b>Threshold</b> até o chiado sumir nas pausas.</li>
-      <li>Se cortar o fim das notas, aumente o <b>Release</b>.</li>
-      <li>Ligue pedais e carregue um amp <code>.nam</code>.</li>
-      <li>Clique em <b>Gravar</b> para salvar em WAV.</li>
+      <li data-en="Raise <b>Threshold</b> until the hiss disappears in the pauses.">Suba o <b>Threshold</b> até o chiado sumir nas pausas.</li>
+      <li data-en="If it cuts off the end of notes, increase <b>Release</b>.">Se cortar o fim das notas, aumente o <b>Release</b>.</li>
+      <li data-en="Turn on pedals and load a <code>.nam</code> amp.">Ligue pedais e carregue um amp <code>.nam</code>.</li>
+      <li data-en="Click <b>Gravar</b> (record) to save as WAV.">Clique em <b>Gravar</b> para salvar em WAV.</li>
     </ol>
   </div>
 </section>
 
 <section class="wrap" aria-labelledby="h-rec">
-  <h2 id="h-rec">O que vem no rig.</h2>
+  <h2 id="h-rec" data-en="What comes in the rig.">O que vem no rig.</h2>
   <ul class="feats">
-    <li><h3>Noise gate sem atraso</h3><p>Sem lookahead: corta o chiado e não soma latência.</p></li>
-    <li><h3>Amp NAM e pedais</h3><p>Modelos <code>.nam</code>, overdrive, EQ, chorus, delay e reverb, com presets.</p></li>
-    <li><h3>Gravação em um clique</h3><p>WAV de 24 bits já processado, em <code>Documentos\HushRig</code>.</p></li>
+    <li><h3 data-en="Zero-delay noise gate">Noise gate sem atraso</h3><p data-en="No lookahead: it cuts the hiss and adds no latency.">Sem lookahead: corta o chiado e não soma latência.</p></li>
+    <li><h3 data-en="NAM amp and pedals">Amp NAM e pedais</h3><p data-en="<code>.nam</code> models, overdrive, EQ, chorus, delay and reverb, with presets.">Modelos <code>.nam</code>, overdrive, EQ, chorus, delay e reverb, com presets.</p></li>
+    <li><h3 data-en="One-click recording">Gravação em um clique</h3><p data-en="Processed 24-bit WAV, in <code>Documentos\HushRig</code>.">WAV de 24 bits já processado, em <code>Documentos\HushRig</code>.</p></li>
   </ul>
   <details>
-    <summary>Requisitos</summary>
+    <summary data-en="Requirements">Requisitos</summary>
     <ul>
-      <li>Windows 64 bits, interface de áudio, guitarra e fones.</li>
-      <li>O instalador inclui o driver ASIO FlexASIO e ainda não é assinado.</li>
-      <li>Amp: um arquivo <code>.nam</code> (há muitos gratuitos em <a href="https://www.neuralampmodeler.com">neuralampmodeler.com</a>).</li>
+      <li data-en="64-bit Windows, audio interface, guitar and headphones.">Windows 64 bits, interface de áudio, guitarra e fones.</li>
+      <li data-en="The installer includes the FlexASIO ASIO driver and is not signed yet.">O instalador inclui o driver ASIO FlexASIO e ainda não é assinado.</li>
+      <li><span data-en="Amp: a <code>.nam</code> file (there are many free ones at">Amp: um arquivo <code>.nam</code> (há muitos gratuitos em</span> <a href="https://www.neuralampmodeler.com">neuralampmodeler.com</a>).</li>
     </ul>
   </details>
   <details>
-    <summary>Mais recursos</summary>
+    <summary data-en="More features">Mais recursos</summary>
     <ul>
-      <li>Latência informada pelo driver e medidores de entrada e saída.</li>
-      <li>Pedais reordenáveis por arraste; janela em 1, 2 ou 3 colunas.</li>
-      <li>O standalone avisa quando há versão nova, confere o SHA-256 e instala.</li>
+      <li data-en="Latency reported by the driver and input and output meters.">Latência informada pelo driver e medidores de entrada e saída.</li>
+      <li data-en="Drag to reorder pedals; window in 1, 2 or 3 columns.">Pedais reordenáveis por arraste; janela em 1, 2 ou 3 colunas.</li>
+      <li data-en="The standalone app tells you when there is a new version, checks the SHA-256 and installs it.">O standalone avisa quando há versão nova, confere o SHA-256 e instala.</li>
     </ul>
   </details>
   <details>
-    <summary>Código e hardware</summary>
+    <summary data-en="Code and hardware">Código e hardware</summary>
     <ul>
-      <li>Compilação, testes e roadmap no <a href="https://github.com/DevEduNunes/hushrig#readme">README</a>.</li>
-      <li>Pedal com ESP32: esquemático, PCB e firmware prontos, <a href="https://github.com/DevEduNunes/hushrig/blob/main/docs/hardware/README.md">ainda não montado nem validado</a>.</li>
+      <li><span data-en="Build, tests and roadmap in the">Compilação, testes e roadmap no</span> <a href="https://github.com/DevEduNunes/hushrig#readme" data-readme>README</a>.</li>
+      <li><span data-en="ESP32 pedal: schematic, PCB and firmware ready,">Pedal com ESP32: esquemático, PCB e firmware prontos,</span> <a href="https://github.com/DevEduNunes/hushrig/blob/main/docs/hardware/README.md" data-en="not yet assembled or validated">ainda não montado nem validado</a>.</li>
     </ul>
   </details>
 </section>
@@ -249,27 +319,35 @@ footer a:hover{color:var(--ink)}
 
 <footer class="wrap">
   <span>HushRig · AGPL-3.0</span>
-  <a data-download href="https://github.com/DevEduNunes/hushrig/releases/download/v0.2.4/HushRig-Setup-0.2.4.exe">Baixar</a>
+  <a data-download href="https://github.com/DevEduNunes/hushrig/releases/download/v0.2.4/HushRig-Setup-0.2.4.exe" data-en="Download">Baixar</a>
   <a href="https://github.com/DevEduNunes/hushrig">GitHub</a>
-  <a href="https://github.com/DevEduNunes/hushrig/issues">Reportar erro</a>
+  <a href="https://github.com/DevEduNunes/hushrig/issues" data-en="Report a bug">Reportar erro</a>
 </footer>
 
 <script>
 // Os botões de baixar apontam direto para o instalador da última release.
 // Sem resposta da API (ou sem JS), ficam no link fixo do HTML.
+let release = { tag: 'v0.2.4', mb: 18 };
+function versao() {
+  document.getElementById('versao').textContent = `${release.tag} · ${T('64 bits', '64-bit')} · ${release.mb} MB · open source`;
+}
+versao();
+document.addEventListener('langchange', versao);
 fetch('https://api.github.com/repos/DevEduNunes/hushrig/releases/latest')
   .then(r => r.ok ? r.json() : null)
   .then(rel => {
     const exe = rel && rel.assets.find(a => /^HushRig-Setup-.*\.exe$/.test(a.name));
     if (!exe) return;
     document.querySelectorAll('[data-download]').forEach(a => a.href = exe.browser_download_url);
-    document.getElementById('versao').textContent = `${rel.tag_name} · 64 bits · ${Math.round(exe.size / 1e6)} MB · open source`;
+    release = { tag: rel.tag_name, mb: Math.round(exe.size / 1e6) };
+    versao();
   })
   .catch(() => {});
 
 (() => {
   // [tempo, passo da lista, legenda]
   const CAPS = {"instalar":[[0,0,"Baixe o instalador na página de Releases do GitHub."],[3.5,1,"O instalador não é assinado. No aviso do SmartScreen, clique em \"Mais informações\"."],[7.5,1,"Depois em \"Executar assim mesmo\". O Windows pede permissão de administrador."],[11,2,"Aceite a licença AGPL-3.0."],[14,2,"Instalação completa: o app, o plugin VST3 e o driver ASIO FlexASIO."],[17.6,2,"Se quiser, crie o atalho na área de trabalho."],[20.8,2,"O FlexASIO é instalado junto, sem perguntas."],[23.5,3,"Deixe marcado \"Abrir o HushRig\" e conclua."]],"configurar":[[0,0,"Ligue a interface de áudio e a guitarra. Use fones para evitar microfonia."],[4,1,"No app standalone, clique em Options e em \"Audio/MIDI Settings...\"."],[8.5,2,"Em \"Audio device type\", escolha ASIO."],[12,2,"Em \"Device\", escolha FlexASIO, instalado junto com o HushRig."],[16,2,"Comece com buffer de 256 amostras e reduza até o áudio estalar."],[20,3,"Desmarque \"Mute audio input\" para ouvir a guitarra."],[24.5,null,"No app, o gate abre quando você toca. Esta é a tela real da v0.2.4."],[28.2,null,"Depois, suba o Gate Threshold até o chiado sumir. Veja o passo \"Tocar\"."]],"usar":[[0.0,null,"Este é o HushRig v0.2.4, como plugin VST3. A guitarra é sintetizada."],[5.47,0,"Threshold em -80 dB: o gate fica aberto e o chiado passa nas pausas."],[10.93,0,"Suba o Gate Threshold até o chiado sumir quando você não toca."],[16.93,1,"Gate fechado: a saída vai a -∞. Se cortar o fim das notas, aumente o Release."],[21.27,2,"Ligue cada pedal no botão do canto do bloco: overdrive, delay, reverb."],[29.47,2,"Amp NAM: ligue o bloco. Aqui, um modelo de teste do repositório já carregado."],[33.47,2,"Ajuste graves, médios e agudos no card do amp."],[37.47,3,"Gravar: o áudio já processado vai para um WAV de 24 bits."],[42.47,null,"Pedais, amp e gate numa janela só. Grátis e open source."]]};
+  const CAPS_EN = {"instalar": ["Download the installer from the GitHub Releases page.", "The installer is not signed. On the SmartScreen warning, click \"More info\".", "Then \"Run anyway\". Windows asks for administrator permission.", "Accept the AGPL-3.0 license.", "Full installation: the app, the VST3 plugin and the FlexASIO ASIO driver.", "If you like, create the desktop shortcut.", "FlexASIO is installed along with it, with no questions.", "Leave \"Abrir o HushRig\" (open HushRig) checked and finish."], "configurar": ["Connect the audio interface and the guitar. Use headphones to avoid feedback.", "In the standalone app, click Options and then \"Audio/MIDI Settings...\".", "Under \"Audio device type\", choose ASIO.", "Under \"Device\", choose FlexASIO, installed along with HushRig.", "Start with a 256-sample buffer and reduce it until the audio crackles.", "Uncheck \"Mute audio input\" to hear the guitar.", "In the app, the gate opens when you play. This is the real v0.2.4 screen.", "Then raise Gate Threshold until the hiss disappears. See the \"Play\" step."], "usar": ["This is HushRig v0.2.4, as a VST3 plugin. The guitar is synthesized.", "Threshold at -80 dB: the gate stays open and the hiss comes through in the pauses.", "Raise Gate Threshold until the hiss disappears when you are not playing.", "Gate closed: the output goes to -∞. If it cuts off the end of notes, increase Release.", "Turn each pedal on with the button in the corner of its block: overdrive, delay, reverb.", "NAM amp: turn the block on. Here, a test model from the repository is already loaded.", "Adjust bass, mid and treble on the amp card.", "Record: the processed audio goes to a 24-bit WAV.", "Pedals, amp and gate in a single window. Free and open source."]};
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = matchMedia('(max-width: 700px)').matches;
 
@@ -277,7 +355,7 @@ fetch('https://api.github.com/repos/DevEduNunes/hushrig/releases/latest')
     const q = s => el.querySelector(s);
     const panel = el.closest('.panel');
     const p = { el, panel, v: q('video'), play: q('.play'), sound: q('.sound'), now: q('.now'), bar: q('.track i'),
-                steps: [...panel.querySelectorAll('li')], caps: CAPS[el.dataset.v], visible: false, stopped: reduce };
+                steps: [...panel.querySelectorAll('li')], caps: CAPS[el.dataset.v], capsEn: CAPS_EN[el.dataset.v], visible: false, stopped: reduce };
     const name = el.dataset.v + (small ? '-m' : '');
     p.v.removeAttribute('controls');
     p.v.poster = `videos/${name}.jpg`;
@@ -288,7 +366,8 @@ fetch('https://api.github.com/repos/DevEduNunes/hushrig/releases/latest')
   const caption = p => {
     const t = p.v.currentTime;
     const c = p.caps.filter(x => x[0] <= t).pop() || p.caps[0];
-    if (p.now.textContent !== c[2]) p.now.textContent = c[2];
+    const text = T(c[2], p.capsEn[p.caps.indexOf(c)]);
+    if (p.now.textContent !== text) p.now.textContent = text;
     p.steps.forEach((li, i) => li.classList.toggle('on', i === c[1]));
     p.bar.style.width = (p.v.duration ? t / p.v.duration * 100 : 0) + '%';
   };
@@ -301,8 +380,12 @@ fetch('https://api.github.com/repos/DevEduNunes/hushrig/releases/latest')
   const label = p => {
     const on = !p.v.paused;
     p.play.setAttribute('aria-pressed', on);
-    p.play.setAttribute('aria-label', on ? 'Pausar' : 'Tocar');
+    p.play.setAttribute('aria-label', on ? T('Pausar', 'Pause') : T('Tocar', 'Play'));
   };
+
+  const soundLabel = p => p.sound && p.sound.setAttribute('aria-label', p.v.muted ? T('Ativar o som', 'Unmute') : T('Desativar o som', 'Mute'));
+  const relabel = () => players.forEach(p => { label(p); soundLabel(p); caption(p); });
+  document.addEventListener('langchange', relabel);
 
   const io = new IntersectionObserver(es => es.forEach(e => {
     const p = players.find(x => x.v === e.target);
@@ -321,10 +404,11 @@ fetch('https://api.github.com/repos/DevEduNunes/hushrig/releases/latest')
     if (p.sound) p.sound.addEventListener('click', () => {
       p.v.muted = !p.v.muted;
       p.sound.setAttribute('aria-pressed', !p.v.muted);
-      p.sound.setAttribute('aria-label', p.v.muted ? 'Ativar o som' : 'Desativar o som');
+      soundLabel(p);
       if (!p.v.muted && p.v.paused) toggle(p);
     });
   });
+  relabel();
   document.addEventListener('visibilitychange', () => players.forEach(update));
 
   const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -349,5 +433,7 @@ fetch('https://api.github.com/repos/DevEduNunes/hushrig/releases/latest')
   });
 })();
 </script>
+<script>(function(){function m(){var d=document.querySelector('meta[name=description]');if(d)d.content=T('Rig de guitarra open source para Windows, standalone e VST3. Noise gate com zero de latência, pedais, amp sim NAM e gravação em WAV.','Open-source guitar rig for Windows, standalone and VST3. Zero-latency noise gate, pedals, NAM amp sim and WAV recording.')}m();document.addEventListener('langchange',m)})();</script>
+<script>(function(){var a=document.querySelector('[data-readme]');function l(){a.href=T('https://github.com/DevEduNunes/hushrig#readme','https://github.com/DevEduNunes/hushrig/blob/main/README.en.md')}l();document.addEventListener('langchange',l)})();</script>
 </body>
 </html>

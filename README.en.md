@@ -18,7 +18,7 @@
 
 **Open-source guitar rig for Windows, standalone and VST3: play straight into your PC with low latency and no hiss.**
 
-**[Download the installer](https://github.com/DevEduNunes/hushrig/releases)** · [Project page](https://eduardonunes.dev/hushrig/) · [How to use](#how-to-use)
+**[Download the installer](https://github.com/DevEduNunes/hushrig/releases)** · [Project page](https://eduardonunes.dev/hushrig/?lang=en) · [How to use](#how-to-use)
 
 <p align="center">
   <img src="docs/images/app-main.png" alt="HushRig main screen" width="100%">
@@ -145,7 +145,7 @@ docs/           # project page (https://eduardonunes.dev/hushrig/)
 
 ### Project page
 
-The page at https://eduardonunes.dev/hushrig/ is the `docs/` folder served by an nginx container (`Dockerfile` + `nginx.conf`) on the author's VPS, through Dokploy. After changing `docs/`, deploy manually: Dokploy → `hushrig` app → *General* → **Deploy**.
+The page at https://eduardonunes.dev/hushrig/?lang=en is the `docs/` folder served by an nginx container (`Dockerfile` + `nginx.conf`) on the author's VPS, through Dokploy. After changing `docs/`, deploy manually: Dokploy → `hushrig` app → *General* → **Deploy**.
 
 ## Contributing
 
