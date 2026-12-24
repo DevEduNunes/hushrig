@@ -13,7 +13,7 @@
 
 **Rig de guitarra open source para Windows, standalone e VST3: toque direto no PC com baixa latência e sem chiado.**
 
-**[Baixar o instalador](https://github.com/DevEduNunes/hushrig/releases)** · [Página do projeto](https://eduardonunes.dev/hushrig/) · [Como usar](#%EF%B8%8F-como-usar)
+**[Baixar o instalador](https://github.com/DevEduNunes/hushrig/releases)** · [Página do projeto](https://eduardonunes.dev/hushrig/) · [Como usar](#como-usar)
 
 <p align="center">
   <img src="docs/images/app-main.png" alt="Tela principal do HushRig" width="100%">
@@ -26,9 +26,9 @@
 Guitarra ligada direto no PC costuma dar dois problemas: **chiado** (captadores single coil, ganho alto, ruído da USB) e **delay** (drivers de áudio padrão do Windows com buffers grandes).
 O HushRig ataca os dois: um **noise gate de latência zero** feito para guitarra e um caminho de áudio pensado para rodar com **ASIO**.
 
-> ⚠️ Projeto em desenvolvimento ativo (v0.2). Gate, pedais, presets e amp sim NAM já funcionam; a interface com pedais visuais está no [roadmap](#-roadmap).
+> ⚠️ Projeto em desenvolvimento ativo (v0.2). Gate, pedais, presets e amp sim NAM já funcionam; a interface com pedais visuais está no [roadmap](#roadmap).
 
-## ✨ Recursos
+## Recursos
 
 - **Medidor de latência**: mostra em ms a latência real reportada pelo driver (entrada, saída, buffer, CPU) com dicas para reduzir
 - **Medidores de nível** de entrada e saída, com marcador do threshold e indicador de gate aberto/fechado
@@ -44,7 +44,7 @@ O HushRig ataca os dois: um **noise gate de latência zero** feito para guitarra
 - **Atualização dentro do app**: ao abrir, procura novas versões no GitHub; se houver, aparece um ícone de download na barra de título e um clique baixa e instala
 - **Instalador completo** que já instala o driver ASIO [FlexASIO](https://github.com/dechamps/FlexASIO)
 
-## 📦 Instalação
+## Instalação
 
 1. Baixe o `HushRig-Setup-x.y.z.exe` na página de [Releases](https://github.com/DevEduNunes/hushrig/releases).
 2. Execute o instalador. Você escolhe os componentes:
@@ -55,7 +55,7 @@ O HushRig ataca os dois: um **noise gate de latência zero** feito para guitarra
 
 > O Windows pode mostrar o aviso do SmartScreen ("editor desconhecido"), porque o instalador ainda não é assinado digitalmente. Clique em **Mais informações → Executar assim mesmo**.
 
-## 🎚️ Como usar
+## Como usar
 
 1. Conecte a interface de áudio e a guitarra. **Use fones** para evitar microfonia.
 2. Em **Options** (canto do app), escolha o driver **ASIO → FlexASIO**, a entrada e a saída. Desmarque *Mute audio input*.
@@ -98,11 +98,11 @@ O software ajuda, mas confira também a origem:
 - Notebook ligado na fonte (teste na bateria) e outra porta USB
 - Cabo da guitarra
 
-## 🔄 Atualizações
+## Atualizações
 
 No app standalone, toda vez que você abre o HushRig ele procura uma versão nova no GitHub. Se houver, aparece um ícone de download com o número da versão na barra de título: clique nele e o app baixa o instalador da release, confere o SHA-256 e reinicia já atualizado.
 
-## 🗺️ Roadmap
+## Roadmap
 
 - [x] Esqueleto JUCE (Standalone + VST3) e CI no GitHub Actions
 - [x] Noise gate (threshold, hold, release) com testes
@@ -115,7 +115,7 @@ No app standalone, toda vez que você abre o HushRig ele procura uma versão nov
 - [ ] Interface própria com pedais visuais
 - [~] [HushRig em hardware](docs/hardware/README.md): pedal com ESP32 (~US$ 14), controlado pelo celular por Bluetooth (esquemático, PCB e firmware prontos; falta montar e validar em placa real)
 
-## 🛠️ Compilando
+## Compilando
 
 O build oficial roda no GitHub Actions (`.github/workflows/build.yml`). Para compilar localmente você precisa do Visual Studio 2022 (carga de trabalho C++) e do CMake:
 
@@ -142,7 +142,7 @@ docs/           # página do projeto (https://eduardonunes.dev/hushrig/)
 
 A página em https://eduardonunes.dev/hushrig/ é a pasta `docs/` servida por um contêiner nginx (`Dockerfile` + `nginx.conf`) na VPS do autor, via Dokploy. Depois de alterar `docs/`, o deploy é manual: Dokploy → app `hushrig` → *General* → **Deploy**.
 
-## 🤝 Contribuindo
+## Contribuindo
 
 Issues e pull requests são bem-vindos. Para lançar uma versão, crie uma tag `vX.Y.Z`: o CI compila e publica a release com o instalador.
 
@@ -156,7 +156,7 @@ build/Release/hushrig_ampbench.exe meu-modelo.nam 48000
 
 Abaixo de ~50% (p99) é seguro; acima disso prefira um modelo mais leve ou um buffer maior.
 
-## 📄 Licença
+## Licença
 
 [AGPL-3.0](LICENSE), compatível com a licença do [JUCE](https://juce.com).
 
