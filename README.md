@@ -1,20 +1,25 @@
-<div align="center">
+<p align="center">
+  <img src="docs/images/banner.svg" alt="HushRig: rig de guitarra open source para Windows" width="100%">
+</p>
 
-# 🎸 HushRig
+<p align="center">
+  <a href="https://github.com/DevEduNunes/hushrig/actions/workflows/build.yml"><img alt="Build" src="https://github.com/DevEduNunes/hushrig/actions/workflows/build.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Licença: AGPL-3.0" src="https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-green.svg"></a>
+  <img alt="Plataforma: Windows" src="https://img.shields.io/badge/plataforma-Windows-0078D6">
+  <img alt="Formatos: Standalone e VST3" src="https://img.shields.io/badge/formatos-Standalone%20%7C%20VST3-8A2BE2">
+</p>
 
-**Rig de guitarra open source para Windows — standalone e VST3.**
-Toque direto no PC com baixa latência e sem chiado.
+# HushRig
 
-[![Build](https://github.com/DevEduNunes/hushrig/actions/workflows/build.yml/badge.svg)](https://github.com/DevEduNunes/hushrig/actions/workflows/build.yml)
-![Plataforma](https://img.shields.io/badge/plataforma-Windows-0078D6)
-![Formatos](https://img.shields.io/badge/formatos-Standalone%20%7C%20VST3-8A2BE2)
-[![Licença](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-green)](LICENSE)
+**Rig de guitarra open source para Windows, standalone e VST3: toque direto no PC com baixa latência e sem chiado.**
 
-<img src="docs/images/app-main.png" alt="Tela principal do HushRig" width="420">
+**[Baixar o instalador](https://github.com/DevEduNunes/hushrig/releases)** · [Página do projeto](https://eduardonunes.dev/hushrig/) · [Como usar](#%EF%B8%8F-como-usar)
 
-</div>
+<p align="center">
+  <img src="docs/images/app-main.png" alt="Tela principal do HushRig" width="100%">
+</p>
 
----
+> A tela é gerada automaticamente pelo CI a cada build (`tools/Screenshots.cpp`). Os valores de latência e de nível são **de exemplo**.
 
 ## Por que o HushRig?
 
@@ -38,16 +43,6 @@ O HushRig ataca os dois: um **noise gate de latência zero** feito para guitarra
 - **Janela redimensionável e botão de maximizar**: os cards se reorganizam em 1, 2 ou 3 colunas conforme o tamanho (monitor horizontal ou vertical) e podem ser arrastados para outra posição; a ordem fica salva
 - **Atualização dentro do app**: ao abrir, procura novas versões no GitHub; se houver, aparece um ícone de download na barra de título e um clique baixa e instala
 - **Instalador completo** que já instala o driver ASIO [FlexASIO](https://github.com/dechamps/FlexASIO)
-
-## 🖼️ Screenshots
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/images/app-main.png" alt="Tela principal" width="380"><br><sub>Tela principal</sub></td>
-  </tr>
-</table>
-
-> As imagens são geradas automaticamente pelo CI a cada build (`tools/Screenshots.cpp`). Os valores de latência e de nível nelas são **de exemplo**.
 
 ## 📦 Instalação
 
