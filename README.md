@@ -3,6 +3,11 @@
 </p>
 
 <p align="center">
+  <a href="README.md"><img src="docs/images/lang/pt-on.svg" alt="Português" height="32"></a>
+  <a href="README.en.md"><img src="docs/images/lang/en.svg" alt="English" height="32"></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/DevEduNunes/hushrig/actions/workflows/build.yml"><img alt="Build" src="https://github.com/DevEduNunes/hushrig/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Licença: AGPL-3.0" src="https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-green.svg"></a>
   <img alt="Plataforma: Windows" src="https://img.shields.io/badge/plataforma-Windows-0078D6">
