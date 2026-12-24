@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.svg" alt="HushRig: rig de guitarra open source para Windows" width="100%">
+  <picture><source media="(max-width: 600px)" srcset="docs/images/banner.narrow.svg"><img src="docs/images/banner.svg" alt="HushRig: rig de guitarra open source para Windows" width="100%"></picture>
 </p>
 
 <p align="center">
